@@ -1,0 +1,854 @@
+﻿<Window
+    x:Class="FFmpegUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:FFmpegUI.Behaviors"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:FFmpegUI.ViewModels"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:FFmpegUI.Models"
+    Title="{Binding Title}"
+    Width="970"
+    MinWidth="970"
+    Height="800"
+    AllowDrop="True"
+    Background="#142228"
+    Cursor="{Binding MouseCursor}"
+    Foreground="#eee"
+    ResizeMode="CanResizeWithGrip"
+    WindowStartupLocation="CenterScreen"
+    WindowStyle="None"
+    x:Name="MainW"
+    mc:Ignorable="d">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" />
+    </WindowChrome.WindowChrome>
+
+    <Window.DataContext>
+        <local:MainWindowVM />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Views/CommonDictionary.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style
+                x:Key="DisabledWhenRunningCombo"
+                BasedOn="{StaticResource RoundedComboBox}"
+                TargetType="ComboBox">
+                <Setter Property="IsEnabled" Value="True" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedWorkItem.Status}" Value="{x:Static models:WorkItemStatusEnum.Processing}">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style
+                x:Key="DisabledWhenRunningCheckBox"
+                BasedOn="{StaticResource CircleCheckbox}"
+                TargetType="CheckBox">
+                <Setter Property="IsEnabled" Value="True" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedWorkItem.Status}" Value="{x:Static models:WorkItemStatusEnum.Processing}">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="FlatListBoxItem" TargetType="ListBoxItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
+
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border
+                                x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                SnapsToDevicePixels="True">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#2b4756" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+
+                <!--  optional: remove focus rectangle  -->
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+
+            </Style>
+
+            <Style BasedOn="{StaticResource TextBlockStyle}" TargetType="TextBlock">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding DataContext.SelectedWorkItem.Status, RelativeSource={RelativeSource AncestorType=Window}}" Value="{x:Static models:WorkItemStatusEnum.Processing}">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border
+        x:Name="ContainerBorder"
+        Cursor="{Binding MouseCursor}">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Padding" Value="10" />
+                <!-- Default value -->
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding WindowState, ElementName=MainW}" Value="Maximized">
+                        <Setter Property="Padding" Value="15" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <Grid.Resources>
+                <Style BasedOn="{StaticResource TextBoxStyle}" TargetType="TextBox">
+                    <Setter Property="MinHeight" Value="32" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedWorkItem.Status}" Value="{x:Static models:WorkItemStatusEnum.Processing}">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Resources>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="36" />
+                <RowDefinition Height="36" />
+                <RowDefinition Height="40" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="36" />
+                <RowDefinition Height="36" />
+                <RowDefinition Height="36" />
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" MaxHeight="36" />
+                <RowDefinition Height="Auto" MaxHeight="36" />
+            </Grid.RowDefinitions>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MaxWidth="400" />
+                <ColumnDefinition MaxWidth="80" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="30" />
+            </Grid.ColumnDefinitions>
+
+            <ContentControl
+                x:Name="WindowHeader"
+                Grid.ColumnSpan="4"
+                Margin="-10"
+                VerticalAlignment="Top"
+                Cursor="Arrow"
+                MouseLeftButtonDown="Window_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.Resources>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#eee" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Style>
+                        <Style x:Key="headerBtn" TargetType="Border">
+                            <Setter Property="Padding" Value="10,5" />
+                            <Setter Property="Margin" Value="0,-3" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="CornerRadius" Value="3" />
+                            <Setter Property="Background" Value="#01ffffff" />
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#557e7e7e" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Resources>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="100" />
+                    </Grid.ColumnDefinitions>
+
+                    <ContentControl x:Name="AppIcon" PreviewMouseDoubleClick="AppIcon_PreviewMouseDoubleClick">
+                        <Border
+                            Width="32"
+                            Height="32"
+                            Margin="3,0,0,0"
+                            CornerRadius="3">
+                            <Border.Background>
+                                <ImageBrush ImageSource="/Resources/aac_transparent.png" Stretch="Fill" />
+                            </Border.Background>
+                        </Border>
+                    </ContentControl>
+
+                    <ContentControl Grid.Column="1" PreviewMouseDoubleClick="ContentControl_PreviewMouseDoubleClick">
+                        <TextBlock Padding="4,8" Text="{Binding Title}" />
+                    </ContentControl>
+
+                    <StackPanel
+                        Grid.Column="2"
+                        Height="26"
+                        Orientation="Horizontal">
+                        <Border
+                            x:Name="MinButton"
+                            PreviewMouseDown="MinButton_PreviewMouseDown"
+                            Style="{StaticResource headerBtn}">
+                            <TextBlock Text="&#x1F5D5;" />
+                        </Border>
+                        <ToggleButton
+                            x:Name="MaxButton"
+                            Cursor="Hand"
+                            Foreground="#eee"
+                            PreviewMouseDown="MaxButton_PreviewMouseDown">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border
+                                        x:Name="Bd"
+                                        Padding="10,5"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Style="{StaticResource headerBtn}">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#557e7e7e" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter Property="Content" Value="&#x1F5D7;" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="False">
+                                            <Setter Property="Content" Value="&#x1F5D6;" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <Border
+                            x:Name="CloseButton"
+                            Width="36"
+                            PreviewMouseDown="CloseButton_PreviewMouseDown">
+                            <Border.Style>
+                                <Style BasedOn="{StaticResource headerBtn}" TargetType="Border">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#aa880000" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Margin="3,0,0,0" Text="&#x2715;" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ContentControl>
+
+            <ListBox
+                Grid.Row="1"
+                Grid.RowSpan="8"
+                Width="350"
+                Margin="0,0,20,0"
+                Padding="2,0"
+                HorizontalContentAlignment="Stretch"
+                behaviors:ListBoxSelectedItemsBehavior.SelectedItems="{Binding SelectedWorkItems, Mode=TwoWay}"
+                AllowDrop="True"
+                Background="#0d171c"
+                BorderBrush="#0f1a1f"
+                BorderThickness="1"
+                Drop="Input_Drop"
+                Foreground="#ddd"
+                ItemContainerStyle="{StaticResource FlatListBoxItem}"
+                ItemsSource="{Binding WorkItems}"
+                PreviewKeyUp="ListBox_PreviewKeyUp"
+                PreviewMouseDoubleClick="ListBox_PreviewMouseDoubleClick"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                SelectedItem="{Binding SelectedWorkItem, Mode=TwoWay}"
+                SelectionChanged="ListBox_SelectionChanged"
+                SelectionMode="Extended">
+                <ListBox.Resources>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Transparent" />
+                    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent" />
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="Black" />
+                </ListBox.Resources>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Margin" Value="4" />
+                                    <Setter Property="FontSize" Value="13" />
+                                </Style>
+                            </Grid.Resources>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="20" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                x:Name="itemText"
+                                Text="{Binding InputDisplay}"
+                                ToolTip="{Binding InputDisplay}" />
+                            <Path
+                                x:Name="checkMark"
+                                Grid.Column="1"
+                                Margin="2"
+                                Data="M 6,10 L 9,13 L 14,7"
+                                Stroke="LightGreen"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="3"
+                                Visibility="Collapsed" />
+                        </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Status}" Value="{x:Static models:WorkItemStatusEnum.Processed}">
+                                <Setter TargetName="checkMark" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding KeepVideo}" Value="True" />
+                                    <Condition Binding="{Binding KeepAudio}" Value="False" />
+                                    <Condition Binding="{Binding DataContext.IsParallelAudio, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <MultiDataTrigger.Setters>
+                                    <Setter TargetName="itemText" Property="Foreground" Value="#b2b200" />
+                                </MultiDataTrigger.Setters>
+                            </MultiDataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="{x:Static models:WorkItemStatusEnum.Failed}">
+                                <Setter TargetName="itemText" Property="Foreground" Value="#ff6b6b" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Border>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding ItemCount, StringFormat=' {0} files'}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ItemCount}" Value="0">
+                                        <Setter Property="Text" Value="" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ItemCount}" Value="1">
+                                        <Setter Property="Text" Value="{Binding ItemCount, StringFormat=' {0} file'}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button
+                        x:Name="FilterBtn"
+                        Grid.Row="6"
+                        Width="32"
+                        Height="24"
+                        Margin="5,0,0,0"
+                        Padding="5,2"
+                        Command="{Binding DataContext.FilterCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Content="&#x1F5D0;"
+                        Foreground="#ddd"
+                        ToolTip="Filter" />
+                    <Button
+                        x:Name="ClearBtn"
+                        Grid.Row="6"
+                        Width="32"
+                        Height="24"
+                        Margin="5,0,20,0"
+                        Padding="5,2"
+                        Command="{Binding DataContext.ClearCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Content="&#x1F5D1;"
+                        Foreground="#d9afaf"
+                        ToolTip="Clear" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock
+                Grid.Row="1"
+                Grid.Column="1"
+                Text="Input File" />
+            <TextBox
+                Grid.Row="1"
+                Grid.Column="2"
+                Text="{Binding SelectedWorkItem.InputDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Button
+                Grid.Row="1"
+                Grid.Column="3"
+                Height="26"
+                Command="{Binding DataContext.BrowseInputCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                Content="..." />
+
+            <TextBlock
+                Grid.Row="2"
+                Grid.Column="1"
+                Text="Output File" />
+            <TextBox
+                Grid.Row="2"
+                Grid.Column="2"
+                Text="{Binding SelectedWorkItem.OutputDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Grid
+                Grid.Row="3"
+                Grid.Column="1"
+                Grid.ColumnSpan="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80" />
+                    <ColumnDefinition Width="190" />
+                    <ColumnDefinition Width="50" />
+                    <ColumnDefinition Width="80" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="80" />
+                </Grid.ColumnDefinitions>
+
+                <Grid.Resources>
+                    <Style
+                        x:Key="VideoBitrateCombo"
+                        BasedOn="{StaticResource RoundedComboBox}"
+                        TargetType="ComboBox">
+                        <Setter Property="IsEnabled" Value="True" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedWorkItem.VideoSettings.Codec}" Value="0">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Resources>
+
+                <TextBlock Text="Video Stream" />
+                <ComboBox
+                    Grid.Column="1"
+                    Margin="5,2"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    ItemContainerStyle="{DynamicResource RoundedComboBoxItem}"
+                    ItemsSource="{Binding VideoCodecs}"
+                    SelectedIndex="{Binding SelectedWorkItem.VideoSettings.Codec}"
+                    Style="{DynamicResource DisabledWhenRunningCombo}" />
+
+                <TextBlock
+                    Grid.Column="2"
+                    Margin="10,0,0,0"
+                    Text="Bitrate" />
+                <ComboBox
+                    Grid.Column="3"
+                    Margin="5,2"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    IsEditable="True"
+                    IsTextSearchEnabled="False"
+                    ItemContainerStyle="{DynamicResource RoundedComboBoxItem}"
+                    ItemsSource="{Binding VideoBitrates}"
+                    Text="{Binding SelectedWorkItem.VideoSettings.Bitrate, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                    Style="{DynamicResource VideoBitrateCombo}" />
+
+                <TextBlock
+                    Grid.Column="4"
+                    Margin="10,0,0,0"
+                    Text="Container" />
+
+                <ComboBox
+                    Grid.Column="5"
+                    Margin="5,1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    ItemContainerStyle="{DynamicResource RoundedComboBoxItem}"
+                    SelectedValue="{Binding SelectedWorkItem.OutputExtension, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    SelectedValuePath="Content"
+                    Style="{DynamicResource VideoBitrateCombo}">
+                    <ComboBox.Items>
+                        <ComboBoxItem Content=".mp4" />
+                        <ComboBoxItem Content=".mkv" />
+                    </ComboBox.Items>
+                </ComboBox>
+            </Grid>
+
+            <Grid
+                Grid.Row="4"
+                Grid.Column="1"
+                Grid.ColumnSpan="3">
+                <Grid.Resources>
+                    <Style x:Key="AudioStreamList" TargetType="ListBox">
+                        <Setter Property="Background" Value="#0d171c" />
+                        <Setter Property="BorderBrush" Value="#0f1a1f" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="IsEnabled" Value="True" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBox">
+                                    <Border
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="3">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                            <ItemsPresenter />
+                                        </ScrollViewer>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedWorkItem.Status}" Value="{x:Static models:WorkItemStatusEnum.Processing}">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding CanChooseAudioStreams}" Value="False">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+
+                    <Style
+                        x:Key="AudioCombo"
+                        BasedOn="{StaticResource DisabledWhenRunningCombo}"
+                        TargetType="ComboBox">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedWorkItem.AudioSettings.Selected}" Value="{x:Null}">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SelectedWorkItem.AudioSettings.Selected.IsKept}" Value="False">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+
+                    <Style
+                        x:Key="AudioCheckbox"
+                        BasedOn="{StaticResource DisabledWhenRunningCheckBox}"
+                        TargetType="CheckBox">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedWorkItem.AudioSettings.Selected}" Value="{x:Null}">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SelectedWorkItem.AudioSettings.Selected.IsKept}" Value="False">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SelectedWorkItem.AudioSettings.Selected.Bitrate}" Value="0">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Resources>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="40" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock
+                    Margin="0,8,0,0"
+                    VerticalAlignment="Top"
+                    Text="Audio Streams" />
+                <ListBox
+                    Grid.Column="1"
+                    MinHeight="28"
+                    MaxHeight="106"
+                    Margin="5,2"
+                    ItemContainerStyle="{StaticResource FlatListBoxItem}"
+                    ItemsSource="{Binding SelectedWorkItem.AudioSettings.Streams}"
+                    SelectedIndex="{Binding SelectedWorkItem.AudioSettings.SelectedIndex, Mode=TwoWay}"
+                    Style="{StaticResource AudioStreamList}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox
+                                    HorizontalAlignment="Left"
+                                    Content="{Binding Description}"
+                                    IsChecked="{Binding IsKept, UpdateSourceTrigger=PropertyChanged}"
+                                    Style="{StaticResource CircleCheckbox}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="8,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="#aaa"
+                                    Text="{Binding Summary}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Grid.Row="1" Text="Bitrate" />
+                <StackPanel
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Orientation="Horizontal">
+                    <ComboBox
+                        Width="80"
+                        Margin="5,2"
+                        VerticalAlignment="Center"
+                        DisplayMemberPath="Display"
+                        ItemContainerStyle="{DynamicResource RoundedComboBoxItem}"
+                        ItemsSource="{Binding AudioBitrates}"
+                        SelectedValue="{Binding SelectedWorkItem.AudioSettings.Selected.Bitrate, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                        SelectedValuePath="Value"
+                        Style="{StaticResource AudioCombo}" />
+
+                    <TextBlock Margin="10,0,5,0" Text="Codec" />
+                    <ComboBox
+                        Width="80"
+                        Margin="5,2"
+                        VerticalAlignment="Center"
+                        DisplayMemberPath="Key"
+                        ItemContainerStyle="{DynamicResource RoundedComboBoxItem}"
+                        ItemsSource="{x:Static models:AudioStream.Codecs}"
+                        SelectedItem="{Binding SelectedWorkItem.AudioSettings.Selected.Codec, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                        Style="{StaticResource AudioCombo}" />
+
+                    <CheckBox
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        Content="Downmix to stereo"
+                        IsChecked="{Binding SelectedWorkItem.AudioSettings.Selected.IsStereo, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource AudioCheckbox}" />
+                    <CheckBox
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        Content="Normalize audio"
+                        IsChecked="{Binding SelectedWorkItem.AudioSettings.Selected.IsNormalized, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource AudioCheckbox}" />
+                </StackPanel>
+            </Grid>
+
+            <CheckBox
+                Grid.Row="5"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Margin="-3,0"
+                VerticalAlignment="Center"
+                Content="Preserve subtitles"
+                IsChecked="{Binding SelectedWorkItem.PreserveSubtitles, UpdateSourceTrigger=PropertyChanged}"
+                Style="{StaticResource DisabledWhenRunningCheckBox}" />
+
+            <!--<CheckBox
+                x:Name="ShowConsoleCheckbox"
+                Grid.Row="6"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Margin="-3,0"
+                VerticalAlignment="Bottom"
+                Checked="ShowConsoleCheckbox_Checked"
+                Content="Show Console"
+                IsChecked="True"
+                Style="{StaticResource CircleCheckbox}"
+                Unchecked="ShowConsoleCheckbox_Checked" />-->
+            <CheckBox
+                x:Name="chkParallelAudio"
+                Grid.Row="6"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Margin="-3,0"
+                VerticalAlignment="Center"
+                Content="Process audio conversions in parallel"
+                IsChecked="{Binding IsParallelAudio, UpdateSourceTrigger=PropertyChanged}"
+                Style="{StaticResource DisabledWhenRunningCheckBox}" />
+
+            <CheckBox
+                Grid.Row="7"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Margin="-3,0"
+                VerticalAlignment="Center"
+                Content="Delete original"
+                IsChecked="{Binding DeleteOriginal, UpdateSourceTrigger=PropertyChanged}"
+                Style="{StaticResource CircleCheckbox}" />
+
+
+            <TextBlock
+                Grid.Row="7"
+                Grid.Column="2"
+                Margin="0,0,0,0"
+                HorizontalAlignment="Right"
+                FontSize="13"
+                FontStyle="Italic"
+                Foreground="#457357"
+                Text="{Binding SelectedWorkItem.EstimatedOutputFileSize, StringFormat=' Estimated file size ~ {0} MB'}" />
+
+            <CheckBox
+                Grid.Row="8"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Margin="-3,0"
+                VerticalAlignment="Center"
+                Content="Show FFmpeg output"
+                IsChecked="{Binding ShowConsoleOutput, UpdateSourceTrigger=PropertyChanged}">
+                <CheckBox.Style>
+                    <Style BasedOn="{StaticResource CircleCheckbox}" TargetType="CheckBox">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsParallelAudio}" Value="True">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </CheckBox.Style>
+            </CheckBox>
+
+            <StackPanel
+                Grid.Row="8"
+                Grid.Column="2"
+                Grid.ColumnSpan="2"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <Button
+                    Width="100"
+                    Margin="0,0,10,0"
+                    Command="{Binding MainCommand}"
+                    Content="{Binding MainText}" />
+                <Button
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    Width="100"
+                    Command="{Binding CancelCommand}"
+                    Content="Cancel" />
+            </StackPanel>
+
+            <Grid Grid.Row="9" Grid.ColumnSpan="5">
+                <TextBox
+                    Margin="0,10,0,0"
+                    VerticalAlignment="Stretch"
+                    AllowDrop="True"
+                    BorderThickness="0"
+                    Drop="Input_Drop"
+                    FontFamily="Cascadia Mono"
+                    Foreground="#eee"
+                    HorizontalScrollBarVisibility="Hidden"
+                    IsReadOnly="True"
+                    PreviewDragOver="TextBox_PreviewDragOver"
+                    Text="{Binding ConsoleOutput, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                    TextChanged="ConsoleBox_TextChanged"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto">
+                    <TextBox.Style>
+                        <Style BasedOn="{StaticResource TextBoxStyle}" TargetType="TextBox">
+                            <Setter Property="Template" Value="{StaticResource ConsoleControlTemplate}" />
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <!--<Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=ShowConsoleCheckbox}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>-->
+            </Grid>
+
+            <Grid
+                Grid.Row="10"
+                Grid.ColumnSpan="5"
+                Margin="0,10,0,0">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <ProgressBar
+                    x:Name="MainProgressBar"
+                    Height="28"
+                    Background="#1b2d36"
+                    BorderBrush="#0f1a1f"
+                    Foreground="#024c25"
+                    Maximum="100"
+                    Minimum="0"
+                    Value="{Binding Progress}" />
+
+                <TextBlock
+                    x:Name="PercentText"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontWeight="Bold"
+                    Foreground="#ddd"
+                    Text="{Binding Progress, StringFormat={}{0:0}%}" />
+            </Grid>
+
+            <TextBlock
+                Grid.Row="11"
+                Grid.ColumnSpan="2"
+                VerticalAlignment="Bottom"
+                FontSize="13"
+                Foreground="#6d6d6d"
+                Text="{Binding SelectedWorkItem.OutputDisplay}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <Grid
+                Grid.Row="11"
+                Grid.Column="2"
+                Grid.ColumnSpan="3"
+                Margin="0,5,0,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="30" />
+                    <ColumnDefinition Width="Auto" MaxWidth="75" />
+                    <ColumnDefinition Width="15" />
+                    <ColumnDefinition Width="Auto" MaxWidth="75" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    HorizontalAlignment="Right"
+                    FontSize="13"
+                    Text="{Binding TimeElapsed}" />
+                <TextBlock
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    FontSize="13"
+                    Text="~" />
+                <TextBlock
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    FontSize="13"
+                    Text="{Binding SelectedWorkItem.EstimatedOutputFileSize, StringFormat=' {0} MB'}" />
+                <TextBlock
+                    Grid.Column="3"
+                    HorizontalAlignment="Center"
+                    FontSize="13"
+                    Text="/" />
+                <TextBlock
+                    Grid.Column="4"
+                    HorizontalAlignment="Right"
+                    FontSize="13"
+                    Text="{Binding SelectedWorkItem.FileSize, StringFormat=' {0} MB'}" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

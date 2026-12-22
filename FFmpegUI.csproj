@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Resources\aac.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="FFmpegUI.Avalonia\**" />
+    <Compile Remove="FFmpegUI.WinUI\**" />
+    <Compile Remove="MediaInfoNet\**" />
+    <EmbeddedResource Remove="FFmpegUI.Avalonia\**" />
+    <EmbeddedResource Remove="FFmpegUI.WinUI\**" />
+    <EmbeddedResource Remove="MediaInfoNet\**" />
+    <None Remove="FFmpegUI.Avalonia\**" />
+    <None Remove="FFmpegUI.WinUI\**" />
+    <None Remove="MediaInfoNet\**" />
+    <Page Remove="FFmpegUI.Avalonia\**" />
+    <Page Remove="FFmpegUI.WinUI\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="aac_transparent.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\aac.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="MediaInfoNet\MediaInfoNet.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\aac.ico" />
+    <Resource Include="Resources\aac_transparent.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="MediaInfo.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,60 @@
+<UserControl
+    x:Class="FFmpegUI.WinUI.Views.OptionsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12">
+        <Border Style="{StaticResource CardStyle}">
+            <Grid ColumnSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <CheckBox
+                    Content="Preserve subtitles"
+                    IsChecked="{x:Bind ViewModel.Settings.PreserveSubtitles, Mode=TwoWay}"
+                    IsEnabled="{x:Bind ViewModel.Settings.IsEditable, Mode=OneWay}" />
+                <CheckBox
+                    Grid.Column="1"
+                    Content="Process audio conversions in parallel"
+                    IsChecked="{x:Bind ViewModel.Conversion.Options.IsParallelAudio, Mode=TwoWay}"
+                    IsEnabled="{x:Bind Not(ViewModel.Conversion.IsRunning), Mode=OneWay}" />
+                <CheckBox
+                    Grid.Row="1"
+                    Content="Delete original"
+                    IsChecked="{x:Bind ViewModel.Conversion.Options.DeleteOriginal, Mode=TwoWay}" />
+                <CheckBox
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Content="Show FFmpeg output"
+                    IsChecked="{x:Bind ViewModel.Conversion.Options.ShowConsoleOutput, Mode=TwoWay}"
+                    IsEnabled="{x:Bind ViewModel.Conversion.Options.CanShowConsoleOutput, Mode=OneWay}" />
+            </Grid>
+        </Border>
+
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="100" />
+                <ColumnDefinition Width="100" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.Settings.EstimateText, Mode=OneWay}" />
+            <Button
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                Command="{x:Bind ViewModel.Conversion.MainCommand, Mode=OneWay}"
+                Content="{x:Bind ViewModel.Conversion.MainText, Mode=OneWay}"
+                Style="{StaticResource AccentButtonStyle}" />
+            <Button
+                Grid.Column="2"
+                HorizontalAlignment="Stretch"
+                Command="{x:Bind ViewModel.Conversion.CancelCommand}"
+                Content="Cancel" />
+        </Grid>
+    </StackPanel>
+</UserControl>

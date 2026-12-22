@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.2.11430.68
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FFmpegUI", "FFmpegUI.csproj", "{07CDF80F-D2F3-402A-8329-6FF078CBA521}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FFmpegUI.WinUI", "FFmpegUI.WinUI\FFmpegUI.WinUI.csproj", "{5B0E6C1D-6F0B-4C57-9B0E-3D4C1A7E92F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaInfoNet", "MediaInfoNet\MediaInfoNet.csproj", "{8C2A7D54-1E93-4B6F-A0D8-52F7B3C9E61A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{07CDF80F-D2F3-402A-8329-6FF078CBA521}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{07CDF80F-D2F3-402A-8329-6FF078CBA521}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{07CDF80F-D2F3-402A-8329-6FF078CBA521}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{07CDF80F-D2F3-402A-8329-6FF078CBA521}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5B0E6C1D-6F0B-4C57-9B0E-3D4C1A7E92F4}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{5B0E6C1D-6F0B-4C57-9B0E-3D4C1A7E92F4}.Debug|Any CPU.Build.0 = Debug|x64
+		{5B0E6C1D-6F0B-4C57-9B0E-3D4C1A7E92F4}.Release|Any CPU.ActiveCfg = Release|x64
+		{5B0E6C1D-6F0B-4C57-9B0E-3D4C1A7E92F4}.Release|Any CPU.Build.0 = Release|x64
+		{8C2A7D54-1E93-4B6F-A0D8-52F7B3C9E61A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C2A7D54-1E93-4B6F-A0D8-52F7B3C9E61A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C2A7D54-1E93-4B6F-A0D8-52F7B3C9E61A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C2A7D54-1E93-4B6F-A0D8-52F7B3C9E61A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FDFD88B0-9E10-4A87-ABF0-86E47D4818A5}
+	EndGlobalSection
+EndGlobal

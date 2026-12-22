@@ -1,0 +1,93 @@
+<UserControl
+    x:Class="FFmpegUI.WinUI.Views.FileListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:FFmpegUI.Models"
+    xmlns:views="using:FFmpegUI.WinUI.Views">
+    <Border Padding="0" Style="{StaticResource CardStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid
+                Padding="16,8,8,8"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1"
+                ColumnSpacing="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.Queue.CountText, Mode=OneWay}" />
+                <ProgressRing
+                    Grid.Column="1"
+                    Width="16"
+                    Height="16"
+                    Margin="8,0"
+                    HorizontalAlignment="Left"
+                    IsActive="{x:Bind ViewModel.Queue.IsFiltering, Mode=OneWay}" />
+                <Button
+                    Grid.Column="2"
+                    AutomationProperties.Name="Filter"
+                    Command="{x:Bind ViewModel.FilterCommand}"
+                    ToolTipService.ToolTip="Filter">
+                    <FontIcon FontSize="16" Glyph="&#xE71C;" />
+                </Button>
+                <Button
+                    Grid.Column="3"
+                    AutomationProperties.Name="Clear"
+                    Command="{x:Bind ViewModel.ClearCommand}"
+                    ToolTipService.ToolTip="Clear">
+                    <FontIcon FontSize="16" Glyph="&#xE74D;" />
+                </Button>
+            </Grid>
+
+            <ListView
+                x:Name="FileList"
+                Grid.Row="1"
+                Padding="0,4"
+                CharacterReceived="OnCharacterReceived"
+                DoubleTapped="OnDoubleTapped"
+                ItemsSource="{x:Bind ViewModel.Queue.Items}"
+                KeyUp="OnKeyUp"
+                SelectedItem="{x:Bind ViewModel.Queue.Selected, Mode=TwoWay}"
+                SelectionChanged="OnSelectionChanged"
+                SelectionMode="Extended"
+                Tag="{x:Bind ViewModel.Conversion.Options.IsParallelAudio, Mode=OneWay}">
+                <ListView.ItemContainerStyle>
+                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="MinHeight" Value="32" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:WorkItem">
+                        <views:FileRow
+                            AutomationProperties.Name="{x:Bind InputDisplay}"
+                            IsParallelAudio="{Binding Tag, ElementName=FileList}"
+                            Item="{x:Bind}" />
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <StackPanel
+                Grid.Row="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.Queue.IsEmpty, Mode=OneWay}">
+                <FontIcon
+                    FontSize="32"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Glyph="&#xE8B2;" />
+                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Drop videos or folders here" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

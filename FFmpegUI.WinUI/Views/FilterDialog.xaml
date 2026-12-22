@@ -1,0 +1,21 @@
+<ContentDialog
+    x:Class="FFmpegUI.WinUI.Views.FilterDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Filter"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    PrimaryButtonText="Apply">
+    <StackPanel MinWidth="320" Spacing="12">
+        <NumberBox
+            x:Name="SizeBox"
+            Header="File size greater than (MB)"
+            Minimum="0" />
+        <NumberBox
+            x:Name="VideoBitrateBox"
+            Header="Video bitrate greater than (kb/s)"
+            Minimum="0" />
+        <CheckBox x:Name="MultipleAudioBox" Content="Has multiple audio streams" />
+        <CheckBox x:Name="MultichannelAudioBox" Content="Has multi-channel audio (&gt;2)" />
+    </StackPanel>
+</ContentDialog>
