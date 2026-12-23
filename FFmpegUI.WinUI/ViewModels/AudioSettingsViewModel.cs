@@ -20,6 +20,8 @@ namespace FFmpegUI.WinUI.ViewModels
 
         public IList<AudioStream>? Streams => _item?.AudioSettings.Streams;
 
+        public bool HasOneStream => Streams?.Count == 1;
+
         public int SelectedIndex
         {
             get => Stream is null ? -1 : _item!.AudioSettings.SelectedIndex;
@@ -121,6 +123,7 @@ namespace FFmpegUI.WinUI.ViewModels
         // The list comes before its selection: changing the list clears what is selected in it.
         private void Refresh()
         {
+            RaisePropertyChanged(nameof(HasOneStream));
             RaisePropertyChanged(nameof(Streams));
             RaisePropertyChanged(nameof(SelectedIndex));
             RaisePropertyChanged(nameof(SelectedBitrate));

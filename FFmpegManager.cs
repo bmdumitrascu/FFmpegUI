@@ -22,6 +22,9 @@ namespace FFmpegUI
             "FFmpegUI",
             "ffmpeg");
 
+        // Not AppContext.BaseDirectory, which is a temporary folder when the app is a single exe.
+        private static readonly string AppDirectory = Path.GetDirectoryName(Environment.ProcessPath)!;
+
         public static string FFmpegPath { get; private set; } = "ffmpeg";
         public static string FFprobePath { get; private set; } = "ffprobe";
 
@@ -123,9 +126,9 @@ namespace FFmpegUI
             var candidates = new[]
             {
                 Path.Combine(InstallDirectory, executableName),
-                Path.Combine(AppContext.BaseDirectory, executableName),
-                Path.Combine(AppContext.BaseDirectory, "ffmpeg", executableName),
-                Path.Combine(AppContext.BaseDirectory, "ffmpeg", "bin", executableName)
+                Path.Combine(AppDirectory, executableName),
+                Path.Combine(AppDirectory, "ffmpeg", executableName),
+                Path.Combine(AppDirectory, "ffmpeg", "bin", executableName)
             };
 
             foreach (var candidate in candidates)

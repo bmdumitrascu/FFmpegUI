@@ -9,6 +9,9 @@ It comes in two versions with the same features:
 | WPF | `FFmpegUI.csproj` | .NET 8 |
 | WinUI 3, with the native Windows 11 look | `FFmpegUI.WinUI/FFmpegUI.WinUI.csproj` | .NET 10, Windows 10 2004 or later |
 
+Both versions are functionally identical. The WinUI version has a more modern look and supports dark mode, but is a lot larger and requires Windows 10 2004 or later. 
+If you care about size, the WPF version is smaller and runs on older Windows versions.
+
 ## Using it
 
 1. Add video files with the browse button, or drop files or folders on the window.
@@ -69,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### Windows App SDK (WinUI version only)
 
-The WinUI version is built with the [Windows App SDK](https://github.com/microsoft/WindowsAppSDK), Copyright (c) Microsoft Corporation, and its published app includes the SDK's runtime files. They are distributed under the Microsoft Software License Terms that come with the [Microsoft.WindowsAppSDK](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.7.2/License) NuGet package. That package's `NOTICE.txt` lists the third-party components it contains.
+The WinUI version is built with the [Windows App SDK](https://github.com/microsoft/WindowsAppSDK), Copyright (c) Microsoft Corporation, and its published app includes the SDK's runtime files. They are distributed under the Microsoft Software License Terms that come with the [Microsoft.WindowsAppSDK.WinUI](https://www.nuget.org/packages/Microsoft.WindowsAppSDK.WinUI/2.7.2/License) NuGet package. That package's `NOTICE.txt` lists the third-party components it contains.
 
 ### FFmpeg
 

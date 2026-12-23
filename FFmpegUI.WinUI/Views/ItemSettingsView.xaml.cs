@@ -11,5 +11,7 @@ namespace FFmpegUI.WinUI.Views
         {
             InitializeComponent();
         }
+
+        private bool Not(bool value) => !value;
     }
 }

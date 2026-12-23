@@ -3,7 +3,57 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:FFmpegUI.Models">
+    <UserControl.Resources>
+        <Style x:Key="AudioStreamItemStyle" BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="36" />
+            <!--  Lines up with the text of the combo boxes, together with the border of the list  -->
+            <Setter Property="Padding" Value="11,0" />
+        </Style>
+
+        <!--  A lone stream has nothing to stand out from, so it shows no selection  -->
+        <Style x:Key="LoneAudioStreamItemStyle" BasedOn="{StaticResource AudioStreamItemStyle}" TargetType="ListViewItem">
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <ContentPresenter
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
     <StackPanel Spacing="8">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState>
+                    <VisualState.StateTriggers>
+                        <StateTrigger IsActive="{x:Bind Not(ViewModel.Settings.Audio.CanChooseStreams), Mode=OneWay}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="StreamList.Background" Value="{ThemeResource ComboBoxBackgroundDisabled}" />
+                        <Setter Target="StreamList.BorderBrush" Value="{ThemeResource ComboBoxBorderBrushDisabled}" />
+                        <Setter Target="StreamList.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup>
+                <VisualState>
+                    <VisualState.StateTriggers>
+                        <StateTrigger IsActive="{x:Bind ViewModel.Settings.Audio.HasOneStream, Mode=OneWay}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="StreamList.ItemContainerStyle" Value="{StaticResource LoneAudioStreamItemStyle}" />
+                        <Setter Target="StreamList.Padding" Value="0" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Border Style="{StaticResource CardStyle}">
             <Grid ColumnSpacing="8" RowSpacing="8">
                 <Grid.RowDefinitions>
@@ -77,18 +127,22 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="8">
                 <TextBlock Text="Audio streams" />
+                <!--  Its Foreground is only for the summaries; the check boxes have their own  -->
                 <ListView
-                    MaxHeight="128"
+                    x:Name="StreamList"
+                    MinHeight="32"
+                    MaxHeight="150"
+                    Padding="0,2"
                     AutomationProperties.Name="Audio streams"
+                    Background="{ThemeResource ComboBoxBackground}"
+                    BorderBrush="{ThemeResource ComboBoxBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{ThemeResource ControlCornerRadius}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     IsEnabled="{x:Bind ViewModel.Settings.Audio.CanChooseStreams, Mode=OneWay}"
+                    ItemContainerStyle="{StaticResource AudioStreamItemStyle}"
                     ItemsSource="{x:Bind ViewModel.Settings.Audio.Streams, Mode=OneWay}"
                     SelectedIndex="{x:Bind ViewModel.Settings.Audio.SelectedIndex, Mode=TwoWay}">
-                    <ListView.ItemContainerStyle>
-                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="MinHeight" Value="32" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="models:AudioStream">
                             <Grid AutomationProperties.Name="{x:Bind Description}" ColumnSpacing="8">
@@ -97,12 +151,13 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <CheckBox
-                                    MinHeight="32"
+                                    MinHeight="30"
                                     Content="{x:Bind Description}"
                                     IsChecked="{x:Bind IsKept, Mode=TwoWay}" />
                                 <TextBlock
                                     Grid.Column="1"
-                                    Style="{StaticResource SecondaryTextStyle}"
+                                    VerticalAlignment="Center"
+                                    Foreground="{Binding Foreground, ElementName=StreamList}"
                                     Text="{x:Bind Summary, Mode=OneWay}" />
                             </Grid>
                         </DataTemplate>

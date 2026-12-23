@@ -72,11 +72,6 @@
                                 SnapsToDevicePixels="True">
                                 <ContentPresenter />
                             </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#2b4756" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -84,6 +79,11 @@
                 <!--  optional: remove focus rectangle  -->
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
 
+                <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="#2b4756" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
 
             <Style BasedOn="{StaticResource TextBlockStyle}" TargetType="TextBlock">
@@ -477,7 +477,8 @@
                 Grid.ColumnSpan="3">
                 <Grid.Resources>
                     <Style x:Key="AudioStreamList" TargetType="ListBox">
-                        <Setter Property="Background" Value="#0d171c" />
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="Background" Value="#1b2d36" />
                         <Setter Property="BorderBrush" Value="#0f1a1f" />
                         <Setter Property="BorderThickness" Value="1" />
                         <Setter Property="IsEnabled" Value="True" />
@@ -490,7 +491,7 @@
                                         BorderThickness="{TemplateBinding BorderThickness}"
                                         CornerRadius="3">
                                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                                            <ItemsPresenter />
+                                            <ItemsPresenter Margin="2" VerticalAlignment="Center" />
                                         </ScrollViewer>
                                     </Border>
                                 </ControlTemplate>
@@ -502,6 +503,36 @@
                             </DataTrigger>
                             <DataTrigger Binding="{Binding CanChooseAudioStreams}" Value="False">
                                 <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#0d171c" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+
+                    <Style
+                        x:Key="AudioStreamItem"
+                        BasedOn="{StaticResource FlatListBoxItem}"
+                        TargetType="ListBoxItem">
+                        <Setter Property="MinHeight" Value="30" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border
+                                        Background="{TemplateBinding Background}"
+                                        CornerRadius="3"
+                                        SnapsToDevicePixels="True">
+                                        <ContentPresenter VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <!--  A lone stream has nothing to stand out from  -->
+                            <DataTrigger Binding="{Binding Items.Count, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="1">
+                                <Setter Property="Background" Value="Transparent" />
+                                <!--  Makes the list as tall as a combo box  -->
+                                <Setter Property="MinHeight" Value="27" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -547,21 +578,21 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock
-                    Margin="0,8,0,0"
+                    Margin="0,11,0,0"
                     VerticalAlignment="Top"
                     Text="Audio Streams" />
                 <ListBox
                     Grid.Column="1"
-                    MinHeight="28"
-                    MaxHeight="106"
-                    Margin="5,2"
-                    ItemContainerStyle="{StaticResource FlatListBoxItem}"
+                    MinHeight="33"
+                    MaxHeight="126"
+                    Margin="5,2,35,2"
+                    ItemContainerStyle="{StaticResource AudioStreamItem}"
                     ItemsSource="{Binding SelectedWorkItem.AudioSettings.Streams}"
                     SelectedIndex="{Binding SelectedWorkItem.AudioSettings.SelectedIndex, Mode=TwoWay}"
                     Style="{StaticResource AudioStreamList}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="4,1">
+                            <Grid Margin="6,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -573,10 +604,19 @@
                                     Style="{StaticResource CircleCheckbox}" />
                                 <TextBlock
                                     Grid.Column="1"
-                                    Margin="8,0"
-                                    VerticalAlignment="Center"
-                                    Foreground="#aaa"
-                                    Text="{Binding Summary}" />
+                                    Margin="8,0,2,0"
+                                    Text="{Binding Summary}">
+                                    <TextBlock.Style>
+                                        <Style BasedOn="{StaticResource TextBlockStyle}" TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#aaa" />
+                                            <Style.Triggers>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
