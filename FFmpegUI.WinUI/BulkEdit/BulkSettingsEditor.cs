@@ -9,7 +9,7 @@ using System.ComponentModel;
 namespace FFmpegUI.WinUI.BulkEdit
 {
     /// <summary>
-    /// Applies each settings change made to the focused file to the other selected files.
+    /// Applies each settings change made to the focused file to all the selected files.
     /// </summary>
     public sealed class BulkSettingsEditor : BindableBase
     {
@@ -61,7 +61,8 @@ namespace FFmpegUI.WinUI.BulkEdit
 
         private void OnAudioChanged(object? sender, AudioStreamChange e)
         {
-            Apply(item => AudioSettingsCopier.Copy(e, item.AudioSettings));
+            var streamsMatch = CanChooseAudioStreams;
+            Apply(item => AudioSettingsCopier.Copy(e, item.AudioSettings, streamsMatch));
         }
 
         private void OnVideoChanged(object? sender, PropertyChangedEventArgs e)
@@ -74,7 +75,7 @@ namespace FFmpegUI.WinUI.BulkEdit
             if (_isApplying || _source is null)
                 return;
 
-            ChangeAll(_queue.SelectedItems.Where(item => item != _source).ToList(), copy);
+            ChangeAll(_queue.SelectedItems, copy);
             Refresh(_source);
         }
 
@@ -88,9 +89,12 @@ namespace FFmpegUI.WinUI.BulkEdit
 
                 _streamsMatch = AudioStreamMatcher.AllMatch(_queue.SelectedItems);
 
-                // Files with different streams can only share the first one.
+                // Files with different streams can only share how their kept streams are encoded.
                 if (!_streamsMatch)
-                    ChangeAll(_queue.SelectedItems, item => item.AudioSettings.KeepOnlyFirst());
+                {
+                    foreach (var item in _queue.SelectedItems)
+                        item.AudioSettings.SelectKept();
+                }
             }
 
             RaisePropertyChanged(nameof(CanChooseAudioStreams));

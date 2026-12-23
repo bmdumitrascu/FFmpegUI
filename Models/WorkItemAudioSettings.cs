@@ -50,12 +50,11 @@ namespace FFmpegUI.Models
             RaisePropertyChanged(nameof(Selected));
         }
 
-        public void KeepOnlyFirst()
+        /// <summary>Makes sure the stream being edited is one that is kept, if there is any.</summary>
+        public void SelectKept()
         {
-            foreach (var stream in Streams)
-                stream.IsKept = stream.Index == 0;
-
-            SelectedIndex = 0;
+            if (Selected is { IsKept: false })
+                SelectedIndex = Streams.FirstOrDefault(stream => stream.IsKept)?.Index ?? SelectedIndex;
         }
 
         private void OnStreamChanged(object? sender, PropertyChangedEventArgs e)

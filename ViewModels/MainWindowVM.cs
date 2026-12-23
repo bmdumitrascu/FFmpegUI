@@ -1119,10 +1119,7 @@ namespace FFmpegUI.ViewModels
             {
                 foreach (WorkItem item in SelectedWorkItems)
                 {
-                    if (item == SelectedWorkItem)
-                        continue;
-
-                    AudioSettingsCopier.Copy(change, item.AudioSettings);
+                    AudioSettingsCopier.Copy(change, item.AudioSettings, _hasMatchingAudioStreams);
                     item.RefreshUnobservedProperties();
                 }
             }
@@ -1193,29 +1190,11 @@ namespace FFmpegUI.ViewModels
 
             _hasMatchingAudioStreams = AudioStreamMatcher.AllMatch(selection);
 
+            // Files with different streams can only share how their kept streams are encoded.
             if (!_hasMatchingAudioStreams)
-                SelectFirstAudioStream(selection);
+                selection.ForEach(item => item.AudioSettings.SelectKept());
 
             ScheduleEstimatedSizeRecalculation();
-        }
-
-        private void SelectFirstAudioStream(IEnumerable<WorkItem> items)
-        {
-            // A bulk audio operation must be deterministic across files that may have
-            // different audio streams. Always use the first audio stream.
-            _isApplyingBulkSettings = true;
-            try
-            {
-                foreach (var item in items)
-                {
-                    item.AudioSettings.KeepOnlyFirst();
-                    item.RefreshUnobservedProperties();
-                }
-            }
-            finally
-            {
-                _isApplyingBulkSettings = false;
-            }
         }
 
         private void GetMediaInfo(WorkItem item)

@@ -4,7 +4,7 @@ namespace FFmpegUI.BulkEdit
 {
     /// <summary>
     /// Tells whether files have the same audio streams: the same number of streams,
-    /// with the same bitrate and language at each position.
+    /// with the same language at each position.
     /// </summary>
     public static class AudioStreamMatcher
     {
@@ -22,8 +22,7 @@ namespace FFmpegUI.BulkEdit
 
         private static bool SameStream(AudioStream first, AudioStream second)
         {
-            return first.SourceBitrate == second.SourceBitrate
-                && string.Equals(first.Language, second.Language, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(first.Language, second.Language, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
