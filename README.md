@@ -9,6 +9,11 @@ It comes in two versions with the same features:
 | WPF | `FFmpegUI.csproj` | .NET 8 |
 | WinUI 3, with the native Windows 11 look | `FFmpegUI.WinUI/FFmpegUI.WinUI.csproj` | .NET 10, Windows 10 2004 or later |
 
+## WPF
+![Screenshot description](shots/wpf.png)
+## WinUI 3
+![Screenshot description](shots/winui.png)
+
 Both versions are functionally identical. The WinUI version has a more modern look and supports dark mode, but is a lot larger and requires Windows 10 2004 or later. 
 If you care about size, the WPF version is smaller and runs on older Windows versions.
 
