@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <Version>1.1.0</Version>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -11,16 +12,12 @@
 
   <ItemGroup>
     <Compile Remove="FFmpegUI.Avalonia\**" />
-    <Compile Remove="FFmpegUI.WinUI\**" />
     <Compile Remove="MediaInfoNet\**" />
     <EmbeddedResource Remove="FFmpegUI.Avalonia\**" />
-    <EmbeddedResource Remove="FFmpegUI.WinUI\**" />
     <EmbeddedResource Remove="MediaInfoNet\**" />
     <None Remove="FFmpegUI.Avalonia\**" />
-    <None Remove="FFmpegUI.WinUI\**" />
     <None Remove="MediaInfoNet\**" />
     <Page Remove="FFmpegUI.Avalonia\**" />
-    <Page Remove="FFmpegUI.WinUI\**" />
   </ItemGroup>
 
   <ItemGroup>

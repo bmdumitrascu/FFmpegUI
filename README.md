@@ -7,15 +7,11 @@ It comes in two versions with the same features:
 | Version | Project | Runs on |
 |---|---|---|
 | WPF | `FFmpegUI.csproj` | .NET 8 |
-| WinUI 3, with the native Windows 11 look | `FFmpegUI.WinUI/FFmpegUI.WinUI.csproj` | .NET 10, Windows 10 2004 or later |
+| Rust on plain Win32 | `FFmpegUI.Rust/` | Windows 10 1607 or later |
 
-## WPF
 ![Screenshot description](shots/wpf.png)
-## WinUI 3
-![Screenshot description](shots/winui.png)
 
-Both versions are functionally identical. The WinUI version has a more modern look and supports dark mode, but is a lot larger and requires Windows 10 2004 or later. 
-If you care about size, the WPF version is smaller and runs on older Windows versions.
+Both versions are functionally identical. The Rust version is a lot leaner.
 
 ## Using it
 
@@ -23,17 +19,17 @@ If you care about size, the WPF version is smaller and runs on older Windows ver
 2. Set the video and audio options individually or in bulk.
 3. Press **Convert**.
 
-**Delete original** removes the source file permanently once its conversion succeeds. Leave it off until you're happy with your settings.
-
 ### FFmpeg
 
 FFmpeg isn't included. The app looks for `ffmpeg.exe` and `ffprobe.exe` in its own folder and on your `PATH`. If it can't find them, it offers to download the "release essentials" build from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/), checks the download's SHA-256 checksum and installs it in `%LOCALAPPDATA%\FFmpegUI\ffmpeg`.
 
 ## Building
 
-You need 64-bit Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download). Running the WPF version also needs the .NET 8 Desktop Runtime.
+You need 64-bit Windows.
 
-The published apps need the matching .NET runtime on the target PC. The WinUI version includes the Windows App SDK, so that doesn't have to be installed.
+For the WPF version, install the [.NET 8 SDK](https://dotnet.microsoft.com/download) or later. The published app needs the .NET 8 Desktop Runtime on the target PC.
+
+For the Rust version, install [Rust](https://rustup.rs/) with the Visual Studio C++ build tools and a Windows SDK, then run `cargo build --release` in `FFmpegUI.Rust`. The app and `MediaInfo.dll` are in `FFmpegUI.Rust/target/release`.
 
 ## Third-party notices
 
@@ -74,10 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 `MediaInfo.dll` itself contains [ZenLib](https://github.com/MediaArea/ZenLib) (Copyright (c) MediaArea.net SARL), [zlib](https://zlib.net/) (Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler) and [TinyXML-2](https://github.com/leethomason/tinyxml2) (by Lee Thomason), all under the zlib License. MediaArea lists the libraries MediaInfo can use in its [licence page](https://mediaarea.net/en/MediaInfo/License).
-
-### Windows App SDK (WinUI version only)
-
-The WinUI version is built with the [Windows App SDK](https://github.com/microsoft/WindowsAppSDK), Copyright (c) Microsoft Corporation, and its published app includes the SDK's runtime files. They are distributed under the Microsoft Software License Terms that come with the [Microsoft.WindowsAppSDK.WinUI](https://www.nuget.org/packages/Microsoft.WindowsAppSDK.WinUI/2.7.2/License) NuGet package. That package's `NOTICE.txt` lists the third-party components it contains.
 
 ### FFmpeg
 
