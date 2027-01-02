@@ -1,7 +1,9 @@
 //! Small operations on child controls.
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{HFONT, InvalidateRect};
+use windows::Win32::Graphics::Gdi::{
+    HFONT, InvalidateRect, RDW_ALLCHILDREN, RDW_ERASE, RDW_INVALIDATE, RedrawWindow,
+};
 use windows::Win32::UI::Controls::{BST_CHECKED, BST_UNCHECKED, SetWindowTheme};
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, GetFocus, IsWindowEnabled};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -103,6 +105,13 @@ pub fn has_focus(control: HWND) -> bool {
 
 pub fn redraw(control: HWND) {
     let _ = unsafe { InvalidateRect(Some(control), None, true) };
+}
+
+/// Redraws a window and everything in it, as after its controls have moved: each by itself
+/// would draw only what it newly covers, leaving pieces of where things were.
+pub fn redraw_all(window: HWND) {
+    let flags = RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN;
+    let _ = unsafe { RedrawWindow(Some(window), None, None, flags) };
 }
 
 pub fn text(control: HWND) -> String {

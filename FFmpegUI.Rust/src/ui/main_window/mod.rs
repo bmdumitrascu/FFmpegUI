@@ -161,6 +161,6 @@ impl MainWindow {
         self.shape.set(Some(shape));
         self.layout.set(layout);
         self.widgets.place(&layout, |value| self.skin.scale(value));
-        controls::redraw(self.window);
+        controls::redraw_all(self.window);
     }
 }

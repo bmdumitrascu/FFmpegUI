@@ -28,8 +28,13 @@ const LABELS: i32 = 86;
 const GAP: i32 = 10;
 /// A field or a dropdown.
 const CONTROL: i32 = 32;
-/// From one row of fields to the next.
-const ROW: i32 = 43;
+/// From the input field to the output field, and from one checkbox to the next.
+const ROW: i32 = 36;
+/// How far below the input field the video and audio rows start.
+const VIDEO: i32 = 74;
+const AUDIO: i32 = 112;
+/// Between the stream list and the bitrate under it.
+const UNDER_STREAMS: i32 = 7;
 /// The button after the input field.
 const BROWSE: i32 = 30;
 
@@ -92,9 +97,9 @@ impl Layout {
     /// The right column, everything in it ending on one line; returns where it ends.
     fn settings(&mut self, left: i32, right: i32, stream_count: usize) -> i32 {
         self.input(left, right, PAD);
-        self.video(left, right, PAD + 2 * ROW + 1);
-        let bottom = self.audio(left, right, PAD + 3 * ROW + 1, stream_count);
-        self.options(left, right, bottom + GAP)
+        self.video(left, right, PAD + VIDEO);
+        let bottom = self.audio(left, right, PAD + AUDIO, stream_count);
+        self.options(left, right, bottom)
     }
 
     fn input(&mut self, left: i32, right: i32, top: i32) {
@@ -125,7 +130,7 @@ impl Layout {
     fn audio(&mut self, left: i32, right: i32, top: i32, stream_count: usize) -> i32 {
         let rows = stream_count as i32 * STREAM_ROW;
         let frame = if stream_count <= 1 { CONTROL } else { (rows + 6).min(126) };
-        let control = top + frame + 6;
+        let control = top + frame + UNDER_STREAMS;
         let field_left = left + LABELS;
         let codec_left = field_left + 138;
         // As wide as its box and label, so the label ends on the column's edge.
@@ -142,18 +147,19 @@ impl Layout {
     }
 
     /// The checkboxes in one column, with the estimate and the buttons to their right.
-    fn options(&mut self, left: i32, right: i32, top: i32) -> i32 {
+    fn options(&mut self, left: i32, right: i32, above: i32) -> i32 {
         // The box of a checkbox lines up with the labels' left edge.
-        let row = |index: i32| sized(left - 2, top + index * ROW, 260, CONTROL);
-        self.subtitles = row(0);
-        self.parallel = row(1);
-        self.delete_original = row(2);
-        self.show_output = row(3);
+        let row = |below: i32| sized(left - 2, above + below, 260, CONTROL);
+        self.subtitles = row(6);
+        self.parallel = row(6 + ROW);
+        self.delete_original = row(6 + 2 * ROW);
+        // The last stands a little further down, in the taller row of the buttons.
+        self.show_output = row(8 + 3 * ROW);
         let third = self.delete_original;
         self.estimate = rect(third.right + GAP, third.top, right, third.bottom);
         // Centred on the last checkbox.
-        let buttons = self.show_output.top - 7;
-        let bottom = buttons + 46;
+        let buttons = self.show_output.top - 4;
+        let bottom = buttons + 40;
         self.cancel = rect(right - 100, buttons, right, bottom);
         self.primary =
             rect(self.cancel.left - GAP - 100, buttons, self.cancel.left - GAP, bottom);
